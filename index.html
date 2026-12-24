@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>金剛經</title>
+<meta name="description" content="直排誦讀《金剛般若波羅蜜經》，附注音，可離線使用。">
+<meta name="theme-color" content="#d3d5cf">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="金剛經">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="fonts/sutra.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('jg.set')||'{}').theme;if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<div id="safe" aria-hidden="true"></div>
+
+<main id="home" class="screen">
+  <h1 class="title" aria-label="金剛般若波羅蜜經"></h1>
+  <nav class="gate" aria-label="誦經"></nav>
+  <p class="install" hidden>用 Safari 的「分享」選「加入主畫面」，沒有網路也能誦。</p>
+</main>
+
+<section id="breath" class="screen" hidden aria-label="靜心">
+  <div class="drop"></div>
+  <p class="word" aria-live="polite"></p>
+  <button class="skip">直接開始</button>
+</section>
+
+<section id="reader" class="screen" hidden aria-label="經文">
+  <div id="stage"></div>
+  <div class="crease" aria-hidden="true"></div>
+  <p id="where" aria-live="polite"></p>
+  <header class="bar top">
+    <button data-act="home">回首頁</button>
+    <button data-act="toc">目錄</button>
+    <button data-act="settings">設定</button>
+  </header>
+  <footer class="bar bottom">
+    <button data-act="slower" aria-label="放慢">慢</button>
+    <output id="speed"></output>
+    <button data-act="faster" aria-label="加快">快</button>
+    <button data-act="play" class="play">隨誦</button>
+  </footer>
+</section>
+
+<section id="finish" class="screen" hidden aria-label="迴向">
+  <div class="verse" aria-label="願以此功德，普及於一切，我等與眾生，皆共成佛道。">
+    <span>願以此功德</span><span>普及於一切</span><span>我等與眾生</span><span>皆共成佛道</span>
+  </div>
+  <form>
+    <label for="to">迴向給</label>
+    <textarea id="to" rows="3" maxlength="200" placeholder="可以留白"></textarea>
+    <button type="submit" class="solid">記下這一部</button>
+    <button type="button" class="plain" data-act="back">回到經文</button>
+    <button type="button" class="plain" data-act="nolog">不記錄，回首頁</button>
+  </form>
+</section>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-head"><h2 id="sheet-title"></h2><button class="close">關閉</button></div>
+  <div class="sheet-body"></div>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
