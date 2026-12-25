@@ -26,26 +26,41 @@ SUTRA.forEach((s,si)=>{
 export const total=cells.length;
 export const chant=cells.filter(c=>c.k==='t').map(c=>c.i);
 
+/** 偈頌：同一段連續的偈共用縮排與折欄，每句都從同一格開始 */
+function verse(group,rows,out){
+  const ps=group.map(ln=>{const p=[[]];for(const x of ln.items){if(x.gap)p.push([]);else p[p.length-1].push(x)}return p});
+  const n=Math.max(...ps.map(p=>p.length)),L=Array.from({length:n},(_,j)=>Math.max(...ps.map(p=>p[j]?p[j].length:0)));
+  let q=n,tall=0;                              // q：每欄幾句（取 n 的因數，各欄句數才會一樣）
+  for(;q>=1;q--){
+    if(n%q)continue;
+    tall=0;for(let j=0;j<n;j+=q)tall=Math.max(tall,L.slice(j,j+q).reduce((a,b)=>a+b+1,-1));
+    if(tall<=rows)break;
+  }
+  if(q<1)q=1;
+  const off=rows>=12?Math.min(2,Math.max(0,rows-tall)):0;
+  for(const p of ps)for(let j=0;j<p.length;j+=q){
+    const col=[];
+    p.slice(j,j+q).forEach((ph,i)=>{
+      if(i){for(let f=p[j+i-1].length;f<=L[j+i-1];f++)col.push({gap:1})}   // 較短的句子補空格，下一句才對齊
+      col.push(...ph);
+    });
+    while(col.length)out.push({k:'v',off,items:col.splice(0,rows)});
+  }
+}
+
 /** 每段切成欄：欄＝{off 起始格, items} */
 function columns(rows,from,to){
   const out=[];
-  for(const ln of lines){
+  for(let li=0;li<lines.length;li++){
+    const ln=lines[li];
     if(ln.s<from||ln.s>to)continue;
+    if(ln.k==='v'){
+      const g=[ln];while(lines[li+1]&&lines[li+1].k==='v'&&lines[li+1].s===ln.s)g.push(lines[++li]);
+      verse(g,rows,out);continue;
+    }
     const it=ln.items,ind=(ln.k!=='f'&&rows>=12)?Math.min(2,Math.max(0,rows-it.length)):0;
     if(it.length<=rows-ind){out.push({k:ln.k,off:ind,items:it});continue}
     if(ln.k==='h'&&it.length*.62<=rows){out.push({k:'h',off:0,items:it,sq:rows/it.length});continue}   // 長標題縮小，不折欄
-    if(ln.k==='v'){            // 偈：在停頓處折欄
-      const parts=[[]];
-      for(const x of it){if(x.gap)parts.push([]);else parts[parts.length-1].push(x)}
-      let cur=[];
-      const flush=()=>{while(cur.length){out.push({k:'v',off:0,items:cur.splice(0,rows)})}};
-      for(const p of parts){
-        if(cur.length&&cur.length+1+p.length>rows)flush();
-        if(cur.length)cur.push({gap:1});
-        cur.push(...p);
-      }
-      flush();continue;
-    }
     let col=[];                // 連續文
     for(const x of it){
       if(x.gap&&!col.length)continue;
